@@ -1,7 +1,7 @@
 """Subset the profile's two typefaces and record their advance widths.
 
 Run once (or after changing the glyph set):
-    python tools/subset_fonts.py <plex-regular> <plex-semibold> <martian-mono>
+    python tools/subset_fonts.py <Geist-Regular.ttf> <Geist-SemiBold.ttf> <GeistMono-Regular.ttf>
 
 Writes scripts/fonts/*.woff2 and scripts/fonts/metrics.json. The SVG generators
 embed the woff2 files as data URIs and use the widths to lay out text.
@@ -55,15 +55,14 @@ def widths(font: TTFont) -> dict:
 
 
 def main() -> None:
-    plex_regular, plex_semibold, mono = (Path(p) for p in sys.argv[1:4])
+    regular, semibold, mono = (Path(p) for p in sys.argv[1:4])
     OUT.mkdir(parents=True, exist_ok=True)
     metrics = {}
+    # Geist and Geist Mono (Vercel, SIL OFL 1.1), static instances.
     jobs = [
-        ("plex-regular", plex_regular, None),
-        ("plex-semibold", plex_semibold, None),
-        # Martian Mono is variable; pin width so every glyph shares one advance,
-        # keep the weight axis so one file covers 400-800.
-        ("martian-mono", mono, {"wdth": 100}),
+        ("geist-regular", regular, None),
+        ("geist-semibold", semibold, None),
+        ("geist-mono", mono, None),
     ]
     for name, src, pin in jobs:
         dest = OUT / f"{name}.woff2"

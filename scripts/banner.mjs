@@ -29,7 +29,7 @@ function fan(cx, cy) {
     [-74, 74],
     [74, 74],
   ]
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#120e18" stroke="${C.line}"/>`)
+    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#0b0a12" stroke="${C.line}"/>`)
     .join("");
   const defs =
     `<radialGradient id="cast" cx="${cx}" cy="${cy}" r="300" gradientUnits="userSpaceOnUse">` +
@@ -39,16 +39,16 @@ function fan(cx, cy) {
     `<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">` +
     LED.map((c, i) => `<stop offset="${r1(i / (LED.length - 1))}" stop-color="${c}"/>`).join("") +
     `</linearGradient>` +
-    `<radialGradient id="blade" cx="0" cy="0" r="67" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#7d6f93" stop-opacity=".9"/><stop offset="1" stop-color="#e9e1f2" stop-opacity=".92"/></radialGradient>` +
+    `<radialGradient id="blade" cx="0" cy="0" r="67" gradientUnits="userSpaceOnUse"><stop offset=".2" stop-color="#6f6a86" stop-opacity=".9"/><stop offset="1" stop-color="#eceaf6" stop-opacity=".92"/></radialGradient>` +
     `<radialGradient id="tint"><stop offset=".55" stop-color="${C.iris}" stop-opacity="0"/><stop offset="1" stop-color="${C.iris}" stop-opacity=".35"/></radialGradient>` +
     `<filter id="bloom" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>`;
   const body =
     // Light the ring throws on the panel, breathing slowly (Airglow's "breathing" effect).
     `<rect width="${W}" height="${H}" fill="url(#cast)"><animate attributeName="opacity" values=".75;1;.75" dur="7s" repeatCount="indefinite"/></rect>` +
     `<g transform="translate(${cx} ${cy})">` +
-    `<rect x="-90" y="-90" width="180" height="180" rx="22" fill="#1d1727" stroke="${C.line}"/>` +
+    `<rect x="-90" y="-90" width="180" height="180" rx="22" fill="#14121c" stroke="#fff" stroke-opacity=".1"/>` +
     screws +
-    `<circle r="81" fill="#120e18"/>` +
+    `<circle r="81" fill="#0b0a12"/>` +
     `<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2.4s" repeatCount="indefinite"/>${blades}</g>` +
     `<circle r="70" fill="url(#tint)"/>` +
     `<g><animateTransform attributeName="transform" type="rotate" from="0" to="-360" dur="12s" repeatCount="indefinite"/>` +
@@ -56,7 +56,7 @@ function fan(cx, cy) {
     `<circle r="${ringR}" fill="none" stroke="url(#ring)" stroke-width="6"/>` +
     `<circle r="${ringR}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.01 ${r1(circumference / 40)}"/>` +
     `</g>` +
-    `<circle r="19" fill="#2a2236" stroke="${C.locked}"/>` +
+    `<circle r="19" fill="#1d1a28" stroke="${C.locked}"/>` +
     `<g transform="translate(-13 -14.5) scale(.41)">${MARK}</g>` +
     `</g>`;
   return { defs, body };
@@ -93,7 +93,7 @@ function fireflies() {
  * Discrete SMIL keyframes, so it needs no script and loops forever.
  */
 function typing(lines, x, y, size) {
-  const cw = 0.7 * size; // Martian Mono advance, pinned to width 100
+  const cw = 0.6 * size; // Geist Mono advance
   const TYPE = 0.055;
   const HOLD = 2.4;
   const DEL = 0.022;
