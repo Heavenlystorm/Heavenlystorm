@@ -53,7 +53,7 @@
 - _open:_ [Expose policy sources and exact rule lookup in the CLI](https://github.com/HPIS-Holdings/app-store-compliance-checker/pull/1)
 
 **[karnyadavdev/FontWizard](https://github.com/karnyadavdev/FontWizard)** &nbsp;`1 open`  
-<sub>Change the default Windows 10 & 11 system font everywhere, like an official Windows setting. 100% UI coverage…</sub>
+<sub>App to change the default Windows 10 & 11 system font everywhere with 100% system coverage, no background…</sub>
 
 - _open:_ [Add Simplified and Traditional Chinese to the Font Wizard interface](https://github.com/karnyadavdev/FontWizard/pull/11)
 <!-- contributions:end -->
