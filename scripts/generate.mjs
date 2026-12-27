@@ -8,6 +8,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { printActivity, printContributions } from "./print.mjs";
 import { renderBanner, renderFooter } from "./banner.mjs";
 import { renderActivity, renderFeatured, renderLanguages, renderStats, renderStreak, renderTrophies, tierFor } from "./cards.mjs";
 import { ROOT, compact, fmt, day } from "./lib.mjs";
@@ -18,7 +19,7 @@ const LOGIN = process.env.PROFILE_LOGIN || "Heavenlystorm";
 const DISPLAY_NAME = "HeavenLyStorm";
 const TAGLINE = "I build open-source tools that make PCs glow.";
 const FEATURED = "airglow";
-const FEATURED_CHIPS = ["Windows 10 & 11", "NZXT", "ASUS Aura", "OpenRGB", "Scoop", "No account"];
+const FEATURED_CHIPS = ["Windows", "Linux", "NZXT", "ASUS Aura", "OpenRGB", "Scoop", "No account"];
 // Packaging submissions, not code contributions.
 const EXCLUDE_UPSTREAM = new Set(["microsoft/winget-pkgs"]);
 // Short descriptions for the banner's typing line.
@@ -132,7 +133,7 @@ async function fetchReleases(repos) {
   let featuredDownloads = 0;
   let latest = null;
   for (const repo of repos.filter((r) => r.releases.totalCount > 0)) {
-    const releases = await restAll(`/repos/${repo.nameWithOwner}/releases`);
+    const releases = (await restAll(`/repos/${repo.nameWithOwner}/releases`)).filter(r => !r.draft);
     const count = releases.reduce((s, r) => s + r.assets.reduce((t, a) => t + a.download_count, 0), 0);
     downloads += count;
     if (repo.name === FEATURED) {
@@ -184,22 +185,13 @@ function upstreamGroups(prs) {
 
 const roundDown = (n) => (n < 100 ? `${n}` : `${fmt(Math.floor(n / (n < 1000 ? 10 : 100)) * (n < 1000 ? 10 : 100))}+`);
 
-function contributionsMarkdown(groups) {
-  if (!groups.length) return "_Nothing upstream yet._";
-  const short = (s, n) => (s && s.length > n ? `${s.slice(0, s.lastIndexOf(" ", n)).replace(/[,:;.]$/, "")}…` : s || "");
-  return groups
-    .map((g) => {
-      const pills = [g.merged.length && `\`${g.merged.length} merged\``, g.open.length && `\`${g.open.length} open\``].filter(Boolean).join(" ");
-      const shown = [...g.merged, ...g.open].slice(0, 3);
-      const more = g.merged.length + g.open.length - shown.length;
-      const search = `${g.repo.url}/pulls?q=${encodeURIComponent(`is:pr author:${LOGIN}`)}`;
-      const lines = shown.map((p) => `- ${p.merged ? "" : "_open:_ "}[${p.title.replace(/[[\]]/g, "")}](${p.url})`);
-      if (more > 0) lines.push(`- [and ${more} more](${search})`);
-      const head = `**[${g.repo.nameWithOwner}](${g.repo.url})** &nbsp;${pills}`;
-      const desc = g.repo.description ? [`${head}  `, `<sub>${short(g.repo.description, 110)}</sub>`] : [head];
-      return [...desc, "", ...lines].join("\n");
-    })
-    .join("\n\n");
+function replaceSection(readme, name, markdown) {
+  const start = `<!-- ${name}:start -->`;
+  const end = `<!-- ${name}:end -->`;
+  const a = readme.indexOf(start);
+  const b = readme.indexOf(end);
+  if (a < 0 || b < a) throw new Error(`README.md is missing the ${name} markers`);
+  return `${readme.slice(0, a + start.length)}\n${markdown}\n${readme.slice(b)}`;
 }
 
 // ---------------------------------------------------------------- main
@@ -233,7 +225,7 @@ async function main() {
   // The busiest upstream project gets a line in the banner.
   const top = groups.find((g) => g.merged.length > 0);
   const lines = [
-    `building ${featuredRepo.name[0].toUpperCase()}${featuredRepo.name.slice(1)}: RGB, fans and sensors for Windows`,
+    `building ${featuredRepo.name[0].toUpperCase()}${featuredRepo.name.slice(1)}: RGB, fans and sensors for Windows and Linux`,
     `${roundDown(featuredDownloads)} downloads, no account, no telemetry`,
     top &&
       `${top.merged.length} merged ${top.merged.length === 1 ? "PR" : "PRs"} in ${top.repo.nameWithOwner.split("/")[1]}${BLURBS[top.repo.nameWithOwner] ? `: ${BLURBS[top.repo.nameWithOwner]}` : ""}`,
@@ -271,6 +263,7 @@ async function main() {
       recentDays: Math.min(30, days.length),
     }),
     "streak.svg": renderStreak({ total, since: calendar.since, current, longest }),
+    "calendar.svg": printActivity(days.slice(-31)),
     "activity.svg": renderActivity({ days: days.slice(-31) }),
     "languages.svg": renderLanguages({ languages, repoCount: langRepos }),
     "trophies.svg": renderTrophies({
@@ -288,12 +281,21 @@ async function main() {
 
   const readmePath = join(ROOT, "README.md");
   const readme = readFileSync(readmePath, "utf8");
-  const START = "<!-- contributions:start -->";
-  const END = "<!-- contributions:end -->";
-  const a = readme.indexOf(START);
-  const b = readme.indexOf(END);
-  if (a < 0 || b < a) throw new Error("README.md is missing the contributions markers");
-  const nextReadme = `${readme.slice(0, a + START.length)}\n${contributionsMarkdown(groups)}\n${readme.slice(b)}`;
+  // Keep the new covers independent of the daily data refresh. Preserve old
+  // card URLs for links in forks and use native links for every action.
+  const recent = days.slice(-31);
+  const recentTotal = recent.reduce((sum, d) => sum + d.count, 0);
+  const alt = `${fmt(recentTotal)} GitHub contributions in the last ${recent.length} days. One column per day.`;
+  const activity = `<img src="cards/calendar.svg" alt="${alt}" width="100%" />`;
+  const tag = rel.latest?.tag_name;
+  const release = [
+    tag && `[${tag.replace(/[^a-zA-Z0-9._-]/g, "")}](${rel.latest.html_url})`,
+    `${fmt(featuredDownloads)} file downloads`,
+    `[${fmt(featuredRepo.stargazers_count)} stars](${featuredRepo.html_url}/stargazers)`,
+  ].filter(Boolean).join(" · ");
+  let nextReadme = replaceSection(readme, "release", release);
+  nextReadme = replaceSection(nextReadme, "contributions", printContributions(groups, LOGIN));
+  nextReadme = replaceSection(nextReadme, "activity", activity);
 
   // Everything rendered: now write.
   const outDir = join(ROOT, "cards");
