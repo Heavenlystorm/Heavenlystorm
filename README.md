@@ -27,7 +27,7 @@ With **[Airglow](https://airglowrgb.com/)**, you can match the lights in your PC
 <!-- contributions:end -->
 
 <!-- activity:start -->
-<img src="cards/calendar.svg" alt="106 GitHub contributions in the last 31 days. One column per day." width="100%" />
+<img src="cards/calendar.svg" alt="108 GitHub contributions in the last 31 days. One column per day." width="100%" />
 <!-- activity:end -->
 
 <details>
