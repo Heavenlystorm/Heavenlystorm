@@ -7,7 +7,7 @@
 
 I’m **Heavenlystorm**. I built [Airglow](https://github.com/Heavenlystorm/airglow) in Rust for Windows and Linux.
 
-<a href="https://github.com/Heavenlystorm/airglow"><img src="art/airglow.webp" width="100%" alt="Airglow on GitHub" /></a>
+<a href="https://github.com/Heavenlystorm/airglow"><img src="art/airglow.webp" width="100%" alt="Airglow 4 on GitHub" /></a>
 
 With **[Airglow](https://airglowrgb.com/)**, you can match the lights in your PC, tune a fan curve and watch temperatures in one window. It’s free and open source.
 
