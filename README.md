@@ -14,7 +14,7 @@ With **[Airglow](https://airglowrgb.com/)**, you can match the lights in your PC
 **[Download](https://airglowrgb.com/download/)** · [Hardware](https://airglowrgb.com/supported-hardware/) · [Try it](https://airglowrgb.com/#light) · [r/AirglowRGB](https://www.reddit.com/r/AirglowRGB/)
 
 <!-- release:start -->
-[v4.0.2](https://github.com/Heavenlystorm/airglow/releases/tag/v4.0.2) · 5,549 file downloads · [12 stars](https://github.com/Heavenlystorm/airglow/stargazers)
+[v4.0.2](https://github.com/Heavenlystorm/airglow/releases/tag/v4.0.2) · 5,597 file downloads · [12 stars](https://github.com/Heavenlystorm/airglow/stargazers)
 <!-- release:end -->
 
 ### Other open-source work
@@ -27,7 +27,7 @@ With **[Airglow](https://airglowrgb.com/)**, you can match the lights in your PC
 <!-- contributions:end -->
 
 <!-- activity:start -->
-<img src="cards/calendar.svg" alt="68 GitHub contributions in the last 31 days. One column per day." width="100%" />
+<img src="cards/calendar.svg" alt="69 GitHub contributions in the last 31 days. One column per day." width="100%" />
 <!-- activity:end -->
 
 <details>
